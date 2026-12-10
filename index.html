@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حصاد · ACROSS</title>
+<meta name="description" content="حصاد: إنجازات سنتك في ستوري واحد.">
+<meta name="theme-color" content="#FFFFFF">
+<!-- apply a saved dark choice before first paint, so the page never flashes light -->
+<script>try { if (localStorage.getItem('hasad-mode') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}</script>
+<link rel="icon" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="https://joinacross.org" aria-label="ACROSS">
+    <img class="logo-light" src="assets/logo-lockup-black.png" alt="ACROSS — From one to every one">
+    <img class="logo-dark" src="assets/logo-lockup.png" alt="ACROSS — From one to every one">
+  </a>
+  <nav class="links">
+    <button class="mode" id="mode" type="button" aria-label="الوضع الداكن" title="الوضع الداكن">
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><path fill="currentColor" fill-rule="evenodd" d="M2 2h12v12H2z M4 4v8h4V4z"/></svg>
+    </button>
+    <a href="https://github.com/joinacross/hasad">GitHub</a>
+    <a href="https://x.com/joinacross">X</a>
+  </nav>
+</header>
+<canvas class="band" id="band" aria-hidden="true"></canvas>
+
+<main class="wrap">
+  <section class="editor">
+    <div class="hero">
+      <h1>حصاد</h1>
+      <p class="lead">إنجازاتك. صورك. ستوري واحد.</p>
+    </div>
+
+    <div class="card">
+      <div class="two">
+        <label class="field">
+          <span>اسمك</span>
+          <input id="name" type="text" maxlength="40" placeholder="مثال: سارة" autocomplete="given-name">
+        </label>
+        <label class="field">
+          <span>السنة</span>
+          <input id="year" type="number" min="2000" max="2100" inputmode="numeric">
+        </label>
+      </div>
+      <div class="two">
+        <label class="field">
+          <span>وش هدفك للسنة الجاية؟ (اختياري)</span>
+          <input id="note" type="text" maxlength="80" placeholder="مثال: أطلق مشروعي وأبني حوله مجتمع!">
+        </label>
+        <label class="field">
+          <span>ألوان الستوري</span>
+          <select id="theme">
+            <option value="navy">كحلي</option>
+            <option value="blue">أزرق</option>
+            <option value="black">أسود</option>
+            <option value="light">فاتح</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="listhead">
+        <h2>إنجازاتك</h2>
+        <span class="count" id="count"></span>
+      </div>
+      <ol class="list" id="list"></ol>
+      <p class="empty" id="empty">وش أول إنجاز؟</p>
+
+      <div class="actions">
+        <button class="btn primary" id="add" type="button">أضف إنجاز</button>
+        <button class="btn ghost" id="sample" type="button">عبّي مثال</button>
+      </div>
+      <div class="aside">
+        <button class="linkbtn" id="clear" type="button">امسح الكل</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="معاينة الحصاد">
+    <div class="phone" id="phone">
+      <canvas id="cv" width="1080" height="1920"></canvas>
+      <div class="bars" id="bars"></div>
+      <button class="tap tap-prev" id="tapPrev" type="button" aria-label="الشاشة السابقة"></button>
+      <button class="tap tap-next" id="tapNext" type="button" aria-label="الشاشة التالية"></button>
+      <button class="close" id="close" type="button" aria-label="إغلاق">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="2" width="3" height="3"/><rect x="11" y="2" width="3" height="3"/><rect x="4" y="4" width="3" height="3"/><rect x="9" y="4" width="3" height="3"/><rect x="6" y="6" width="4" height="4"/><rect x="4" y="9" width="3" height="3"/><rect x="9" y="9" width="3" height="3"/><rect x="2" y="11" width="3" height="3"/><rect x="11" y="11" width="3" height="3"/></svg>
+      </button>
+      <div class="recmask" id="recmask" hidden>
+        <span class="dot"></span><span id="rectext">جاري التسجيل…</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <!-- pixel icons on a 16px grid; RTL: "previous" points right, "next" points left -->
+      <button class="icon" id="prev" type="button" aria-label="السابقة">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges" fill="currentColor"><rect x="5" y="2" width="3" height="2"/><rect x="7" y="4" width="3" height="2"/><rect x="9" y="6" width="3" height="4"/><rect x="7" y="10" width="3" height="2"/><rect x="5" y="12" width="3" height="2"/></svg>
+      </button>
+      <button class="icon" id="play" type="button" aria-label="إيقاف مؤقت" data-playing="true">
+        <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges" fill="currentColor"><rect x="3" y="2" width="3" height="12"/><rect x="10" y="2" width="3" height="12"/></svg>
+        <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges" fill="currentColor"><rect x="4" y="2" width="2" height="12"/><rect x="6" y="3" width="2" height="10"/><rect x="8" y="5" width="2" height="6"/><rect x="10" y="7" width="2" height="2"/></svg>
+      </button>
+      <button class="icon" id="next" type="button" aria-label="التالية">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false" shape-rendering="crispEdges" fill="currentColor"><rect x="8" y="2" width="3" height="2"/><rect x="6" y="4" width="3" height="2"/><rect x="4" y="6" width="3" height="4"/><rect x="6" y="10" width="3" height="2"/><rect x="8" y="12" width="3" height="2"/></svg>
+      </button>
+    </div>
+
+    <div class="export">
+      <button class="btn primary" id="expVideo" type="button">صدّر فيديو للستوري</button>
+      <button class="btn ghost" id="expImage" type="button">صدّر الشاشة صورة</button>
+    </div>
+    <div class="result" id="result" hidden>
+      <span id="resultText"></span>
+      <button class="btn small" id="save" type="button">حفظ</button>
+      <button class="btn small ghost" id="share" type="button" hidden>مشاركة</button>
+    </div>
+    <p class="status" id="status" role="status"></p>
+  </section>
+</main>
+
+<!-- phones only: the story is one tap away from anywhere on the page -->
+<div class="playbar">
+  <button class="btn primary" id="playFull" type="button">شغّل الستوري</button>
+</div>
+
+<footer class="foot">
+  <p>مشروع مفتوح المصدر من مجتمع <a href="https://joinacross.org">ACROSS</a></p>
+  <p class="tag">#من_مبرمج_واحد_إلى_مجتمع_واسع</p>
+</footer>
+
+<script src="assets/logos.js"></script>
+<script src="js/db.js"></script>
+<script src="js/screens.js"></script>
+<script src="js/player.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
