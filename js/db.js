@@ -3,7 +3,8 @@
 window.Hasad = window.Hasad || {};
 
 Hasad.db = (() => {
-  const NAME = 'hasad', VERSION = 2;
+  const NAME = 'hasad',
+    VERSION = 2;
   let dbp = null;
 
   function open() {
@@ -28,10 +29,11 @@ Hasad.db = (() => {
     return dbp;
   }
 
-  const done = (tx) => new Promise((res, rej) => {
-    tx.oncomplete = () => res();
-    tx.onerror = tx.onabort = () => rej(tx.error);
-  });
+  const done = (tx) =>
+    new Promise((res, rej) => {
+      tx.oncomplete = () => res();
+      tx.onerror = tx.onabort = () => rej(tx.error);
+    });
 
   async function load() {
     const db = await open();

@@ -1,0 +1,6 @@
+# generated or third-party
+assets/
+fonts/
+sbom.spdx.json
+# Arabic prose and tables: hand-formatted
+*.md
