@@ -178,7 +178,12 @@ Hasad.screens = (() => {
     const h = (w * img.height) / img.width,
       pad = Math.max(32, w * 0.1);
     ctx.fillStyle = T.bg;
-    ctx.fillRect(cx - w / 2 - pad, y - pad, w + 2 * pad, h + 2 * pad);
+    // whole pattern cells (60px), so no sliver of a cut square stays next to the logo
+    const down = (v) => Math.floor(v / 60) * 60,
+      up = (v) => Math.ceil(v / 60) * 60;
+    const x0 = down(cx - w / 2 - pad),
+      y0 = down(y - pad);
+    ctx.fillRect(x0, y0, up(cx + w / 2 + pad) - x0, up(y + h + pad) - y0);
     ctx.drawImage(tint(img, T.logo), cx - w / 2, y, w, h);
   }
 
@@ -313,7 +318,7 @@ Hasad.screens = (() => {
     ptext(ctx, t.storyStep, W - M, 1500, 300, 44, T.sub, 'right', pk(p, 0.4, 0.55), 24);
     // one square per achievement, counting up with the number
     ctx.fillStyle = T.accent;
-    for (let j = 0; j < shown; j++) ctx.fillRect(W - M - 72 - j * 88, 1560, 72, 72);
+    for (let j = 0; j < shown; j++) ctx.fillRect(W - M - 72 - j * 88, 1540, 72, 72);
     footer(ctx, p, d);
   }
 

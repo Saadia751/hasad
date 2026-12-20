@@ -103,7 +103,7 @@
   --accent-mid: rgba(36, 104, 255, 0.4);
   --hover-bg: var(--navy);
   --hover-fg: var(--white);
-  --poster: var(--navy); /* hard offset shadow of the phone frame */
+  --poster: var(--blue); /* hard offset shadow of the phone frame; navy would melt into a navy story */
   color-scheme: light;
 }
 [data-theme='dark'] {
@@ -141,6 +141,21 @@ body {
     sans-serif;
   overflow-x: clip;
   min-height: 100vh;
+  /* colors of the story itself, for what sits around its canvas (app.js sets data-story) */
+  --story-bg: var(--navy);
+  --story-fg: var(--white);
+  --story-track: rgba(255, 255, 255, 0.25);
+}
+body[data-story='blue'] {
+  --story-bg: var(--blue);
+}
+body[data-story='black'] {
+  --story-bg: var(--black);
+}
+body[data-story='light'] {
+  --story-bg: var(--white);
+  --story-fg: var(--navy);
+  --story-track: rgba(3, 21, 58, 0.25);
 }
 a {
   color: var(--accent);
@@ -154,6 +169,14 @@ input,
 select {
   font: inherit;
   color: inherit;
+}
+/* phones: quick taps must not zoom the page or flash gray */
+a,
+button,
+select,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -302,6 +325,17 @@ select {
   background: var(--field-bg);
   border: 1px solid var(--border);
   border-radius: var(--r);
+  line-height: 44px; /* a shorter line cuts off the dots under Arabic letters */
+}
+select {
+  appearance: none;
+  padding-inline-end: 40px;
+  /* stepped pixel arrow */
+  background:
+    linear-gradient(currentColor 0 0) 14px 18px / 15px 3px no-repeat,
+    linear-gradient(currentColor 0 0) 17px 21px / 9px 3px no-repeat,
+    linear-gradient(currentColor 0 0) 20px 24px / 3px 3px no-repeat,
+    var(--field-bg);
 }
 input:focus,
 select:focus {
@@ -310,8 +344,9 @@ select:focus {
 }
 input::placeholder {
   color: var(--ink-3);
-  opacity: 1;
-} /* Firefox fades it otherwise */
+  opacity: 1; /* Firefox fades it otherwise */
+  overflow: visible; /* Safari clips the dots under Arabic letters */
+}
 
 .listhead {
   display: flex;
@@ -524,7 +559,10 @@ h2 {
   overflow: hidden;
   border: 2px solid var(--fg);
   box-shadow: 12px 12px 0 var(--poster); /* one hard offset, like a printed poster */
-  background: var(--navy);
+  background: var(--story-bg);
+  user-select: none;
+  -webkit-user-select: none; /* Safari: a long press must not select or open a menu */
+  -webkit-touch-callout: none;
 }
 /* leave room for the 12px shadow so frame + shadow never exceed the screen */
 @media (max-width: 960px) {
@@ -550,14 +588,14 @@ h2 {
 .bars i {
   flex: 1;
   height: 3px;
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--story-track);
   overflow: hidden;
 }
 .bars b {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--white);
+  background: var(--story-fg);
 }
 .tap {
   position: absolute;
@@ -620,12 +658,21 @@ h2 {
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   } /* the footer stays reachable above the bar */
 }
+/* The page goes invisible and turns the story's color, instead of the story getting its own background:
+   iPhone Safari paints the strips above and below the page with a full-screen element's color, and keeps it after closing. */
 .has-full {
   overflow: hidden;
+  background: var(--story-bg);
+}
+.has-full > * {
+  visibility: hidden;
+}
+.has-full .phone {
+  visibility: visible;
 }
 .has-full .playbar {
   display: none;
-}
+} /* Safari tints its bottom bar from a fixed bar even when hidden */
 .phone.full {
   position: fixed;
   inset: 0;
@@ -635,11 +682,11 @@ h2 {
   aspect-ratio: auto;
   border: 0;
   box-shadow: none;
-  background: var(--black);
+  background: none;
 }
 .phone.full canvas {
   object-fit: contain;
-} /* 9:16 story, black bars on other screen shapes */
+} /* 9:16 story; the page around it has the same color */
 .phone.full .bars {
   top: calc(10px + env(safe-area-inset-top));
 }
@@ -654,9 +701,9 @@ h2 {
   height: 44px;
   padding: 0;
   cursor: pointer;
-  background: rgba(3, 21, 58, 0.6);
+  background: none;
   border: 0;
-  color: var(--white); /* readable on every story theme */
+  color: var(--story-fg); /* photos start lower, so it always sits on the story color */
 }
 .close svg {
   width: 18px;
@@ -678,7 +725,7 @@ h2 {
 .controls {
   display: flex;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 28px; /* clears the frame's 12px shadow */
 }
 .icon {
   width: 48px;

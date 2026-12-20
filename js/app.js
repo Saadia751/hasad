@@ -168,12 +168,14 @@
     });
     $('#note').value = state.note;
     $('#theme').value = state.theme;
+    document.body.dataset.story = state.theme;
     $('#note').addEventListener('input', (e) => {
       state.note = e.target.value.trim();
       save();
     });
     $('#theme').addEventListener('change', (e) => {
       state.theme = e.target.value;
+      document.body.dataset.story = state.theme;
       save();
     });
 
@@ -316,11 +318,15 @@
     // phone: a tap on the small preview opens it full-screen; inside, left/right taps move like Instagram
     const small = matchMedia('(max-width: 960px)'),
       phone = $('#phone');
-    let opener = null;
+    let opener = null,
+      pageTint = '';
+    const tint = $('meta[name="theme-color"]'); // Safari paints its bars with this
     const openFull = (from) => {
       opener = from;
       phone.classList.add('full');
       document.body.classList.add('has-full');
+      pageTint = tint.content;
+      tint.content = getComputedStyle(document.body).getPropertyValue('--story-bg').trim();
       P.restart();
       $('#close').focus();
     };
@@ -328,6 +334,7 @@
       if (!phone.classList.contains('full')) return;
       phone.classList.remove('full');
       document.body.classList.remove('has-full');
+      tint.content = pageTint;
       if (opener) opener.focus();
     };
     const tap = (move) => (e) =>
